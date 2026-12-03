@@ -4,10 +4,11 @@ This micro tile is the digital controller of an on-chip loopback: a DAC drives a
 transconductance amplifier), and an ADC (analog-to-digital converter) digitises the OTA output. Digital codes
 go in and come out; no analog pins are used.
 
-**Status: the analog stages are in progress.** This revision holds the controller's digital paths only, with the
-same pin map the analog revision will keep. The planned design adds the DAC, the OTA, the ADC, on-chip bias and
-reference, a small configurable clock generator, and on-chip step-response sampling of the OTA (bandwidth, slew
-rate, settling), all read out through the outputs.
+**Status: controller shell; the analog design is in progress.** This revision holds the controller's digital paths
+only, with the same pin map the analog revision will keep. In progress: the DAC, the OTA, the ADC, on-chip bias, a
+small configurable clock generator, and an on-chip equivalent-time sampler that measures the OTA's bandwidth, slew
+rate, settling and overshoot from the outputs. Each measurement will be documented with what the host writes and
+reads, the simulated prediction, the digital twin's prediction, and a column for the silicon result.
 
 Modes, selected by `ui_in[7:6]`:
 
