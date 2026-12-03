@@ -1,7 +1,9 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg)
 
-# ADC-OTA-DAC loopback (controller shell)
+# DAC, OTA and comparator with an on-chip step sampler
 
 A Tiny Tapeout GF 26e (GF180MCU) micro tile by Robutler. See [docs/info.md](docs/info.md).
 
-This revision is the digital controller shell; the analog design is in progress and will replace it in this repository.
+The tile is a custom layout: `gds/` and `lef/` are the submission and `gl/` is its gate-level netlist. `src/` holds the
+RTL of the digital part and the behavioural model of the analog part that the tests in `test/` and the host scripts in
+`host/` run against.
