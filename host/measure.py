@@ -169,26 +169,52 @@ async def ota_dc(t, codes=USABLE_A, n=16):
     return out
 
 
-async def step_response(t, a, step, path=PATH_BUFFER, trim=7, k_max=17, taps=(0, 1, 2, 3), n=16, k_list=None):
+async def step_response(t, a, step, path=PATH_BUFFER, trim=7, k_max=17, taps=(0, 1, 2, 3), n=16, k_list=None, baseline=False):
     """Equivalent-time sampling of the stage's answer to DAC-A flipping one bit.
 
     Returns {'points': [(k, tap, level, how)], 'before': level, 'after': level, 'a': a, 'flip': bit value}.
     The time of a point is k ring periods + tap delay-line steps (analyse.time_axis); levels are DAC-B codes.
     The clk period must exceed the longest delay asked for; shots that sample after `fire` has fallen read nothing.
+
+    baseline=True takes the instrument's own offset out. The comparator's clock edge disturbs its two inputs by tens of
+    millivolts, and not equally (DAC-B's ladder is a higher impedance than the OTA's output), and the ring's start
+    disturbs the first samples: in circuit simulation the level read for a CONSTANT input moves by up to a few DAC-B
+    codes with K. So the same (K, TAP) grid is first read with no step (STEP 0) at the code before the step and at the
+    code after it; each point of the step capture is then corrected by the offset read at its own (K, TAP),
+    interpolated between the two levels. The raw points and the two baselines are returned as well.
     """
     flip = STEP_BIT[step]
     before, _ = await static_level(t, a, path, n=n)
     after, _ = await static_level(t, a ^ flip, path, n=n)
+    grid = [(k, tap) for k in (k_list if k_list is not None else range(k_max + 1)) for tap in taps]
+    base = {}
+    if baseline:
+        for code, ref in ((a, before), (a ^ flip, after)):
+            await t.setup(a=code, step=0, path=path, trim=trim)
+            hint = ref
+            for k, tap in grid:
+                await t.setup(k=k, tap=tap)
+                v, _ = await threshold(t, n=n, hint=hint)
+                base.setdefault((k, tap), []).append(ref - v)      # what must be added to a reading at this (K, TAP)
+                hint = v
     await t.setup(a=a, step=step, path=path, trim=trim)
-    pts = []
+    pts, raw = [], []
     hint = before
-    for k in (k_list if k_list is not None else range(k_max + 1)):
-        for tap in taps:
-            await t.setup(k=k, tap=tap)
-            v, how = await threshold(t, n=n, hint=hint)
-            pts.append((k, tap, v, how))
-            hint = v
-    return {'points': pts, 'before': before, 'after': after, 'a': a, 'flip': flip, 'trim': trim, 'path': path}
+    for k, tap in grid:
+        await t.setup(k=k, tap=tap)
+        v, how = await threshold(t, n=n, hint=hint)
+        hint = v
+        raw.append((k, tap, v, how))
+        if baseline:
+            c0, c1 = base[(k, tap)]
+            w = 0.0 if after == before else min(1.0, max(0.0, (v - before) / (after - before)))
+            v = v + c0 + (c1 - c0) * w
+        pts.append((k, tap, v, how))
+    out = {'points': pts, 'before': before, 'after': after, 'a': a, 'flip': flip, 'trim': trim, 'path': path}
+    if baseline:
+        out['raw_points'] = raw
+        out['baseline'] = [(k, tap, c[0], c[1]) for (k, tap), c in sorted(base.items())]
+    return out
 
 
 async def open_loop(t, a, n=16, span=6):

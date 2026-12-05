@@ -19,10 +19,11 @@ module adc_ota_dac_analog (
     input  wire [1:0] path,
     input  wire       en,
     input  wire       enb,
+    input  wire       pd,
     output wire       cmp,
     output wire       div16
 );
-  wire _unused = &{dac_a, dac_b, k, tap, trim, path, en, enb, 1'b0};
+  wire _unused = &{dac_a, dac_b, k, tap, trim, path, en, enb, pd, 1'b0};
   assign cmp   = 1'b0;
   assign div16 = 1'b0;
 endmodule

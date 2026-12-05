@@ -5,12 +5,13 @@
   localparam real P_VDD = 3.3;
   localparam real P_FS = 0.9842;
   localparam real P_A0 = 53456.4;
-  localparam real P_GBW_MHZ = 55.99;
-  localparam real P_P2_MHZ = 176.503;
-  localparam real P_SLEW_V_US = 52.5;
-  localparam real P_TAU_DAC_PS = 300.0;
-  localparam real P_TAP_PS = 285.6;
-  localparam real P_T0_PS = 1700.0;
+  localparam real P_GBW_MHZ = 56.0;
+  localparam real P_P2_MHZ = 154.0;
+  localparam real P_SLEW_V_US = 47.5;
+  localparam real P_TAU_DAC_PS = 634.0;
+  localparam real P_TDLY_PS = 307.0;
+  localparam real P_TAP_PS = 594.4;
+  localparam real P_T0_PS = 6989.7;
   localparam real P_JIT_PS = 1.0;
   localparam real P_OUT_LO = 0.2;
   localparam real P_OUT_HI = 0.2;
@@ -21,19 +22,20 @@
   function real p_wa(input integer t); case (t) 0: p_wa = 0.0161307567; 1: p_wa = 0.0319019165; 2: p_wa = 0.0633155074; 3: p_wa = 0.125810884; 4: p_wa = 0.250106481; 5: p_wa = 0.497355807; default: p_wa = 0.0; endcase endfunction
   function real p_wb(input integer t); case (t) 0: p_wb = 0.00405492079; 1: p_wb = 0.00785984248; 2: p_wb = 0.0153732414; 3: p_wb = 0.0312595175; 4: p_wb = 0.0619395502; 5: p_wb = 0.125273696; 6: p_wb = 0.250200047; 7: p_wb = 0.500394119; default: p_wb = 0.0; endcase endfunction
   function real p_t3(input [2:0] t); case (t) 3'd0: p_t3 = 0.0; 3'd1: p_t3 = 0.0; 3'd2: p_t3 = 0.0; 3'd3: p_t3 = 580.4; 3'd4: p_t3 = 546.2; 3'd5: p_t3 = 524.1; 3'd6: p_t3 = 508.3; 3'd7: p_t3 = 497.6; endcase endfunction
-  function real p_t5(input [2:0] t); case (t) 3'd0: p_t5 = 3331.4; 3'd1: p_t5 = 1792.7; 3'd2: p_t5 = 1355.0; 3'd3: p_t5 = 1141.2; 3'd4: p_t5 = 1012.4; 3'd5: p_t5 = 929.1; 3'd6: p_t5 = 875.1; 3'd7: p_t5 = 840.1; endcase endfunction
+  function real p_t5(input [2:0] t); case (t) 3'd0: p_t5 = 5781.3; 3'd1: p_t5 = 3122.0; 3'd2: p_t5 = 2235.6; 3'd3: p_t5 = 1792.4; 3'd4: p_t5 = 1615.9; 3'd5: p_t5 = 1498.2; 3'd6: p_t5 = 1414.2; 3'd7: p_t5 = 1351.2; endcase endfunction
 `endif
 `endif
 `ifdef CORNER_SS
   localparam real P_VDD = 3.0;
   localparam real P_FS = 0.9842;
   localparam real P_A0 = 32210.7;
-  localparam real P_GBW_MHZ = 44.02;
-  localparam real P_P2_MHZ = 175.9;
-  localparam real P_SLEW_V_US = 52.5;
-  localparam real P_TAU_DAC_PS = 300.0;
-  localparam real P_TAP_PS = 467.1;
-  localparam real P_T0_PS = 2728.0;
+  localparam real P_GBW_MHZ = 45.0;
+  localparam real P_P2_MHZ = 142.0;
+  localparam real P_SLEW_V_US = 55.0;
+  localparam real P_TAU_DAC_PS = 711.0;
+  localparam real P_TDLY_PS = 535.0;
+  localparam real P_TAP_PS = 982.1;
+  localparam real P_T0_PS = 11331.7;
   localparam real P_JIT_PS = 1.0;
   localparam real P_OUT_LO = 0.2;
   localparam real P_OUT_HI = 0.2;
@@ -44,18 +46,19 @@
   function real p_wa(input integer t); case (t) 0: p_wa = 0.0165280473; 1: p_wa = 0.0324029663; 2: p_wa = 0.063931896; 3: p_wa = 0.126418788; 4: p_wa = 0.250199161; 5: p_wa = 0.49546754; default: p_wa = 0.0; endcase endfunction
   function real p_wb(input integer t); case (t) 0: p_wb = 0.0041904053; 1: p_wb = 0.00798688342; 2: p_wb = 0.0154407456; 3: p_wb = 0.0314878471; 4: p_wb = 0.0620327282; 5: p_wb = 0.125660979; 6: p_wb = 0.250296372; 7: p_wb = 0.499508197; default: p_wb = 0.0; endcase endfunction
   function real p_t3(input [2:0] t); case (t) 3'd0: p_t3 = 0.0; 3'd1: p_t3 = 945.2; 3'd2: p_t3 = 865.4; 3'd3: p_t3 = 828.4; 3'd4: p_t3 = 808.4; 3'd5: p_t3 = 795.2; 3'd6: p_t3 = 785.6; 3'd7: p_t3 = 778.5; endcase endfunction
-  function real p_t5(input [2:0] t); case (t) 3'd0: p_t5 = 2674.8; 3'd1: p_t5 = 1784.5; 3'd2: p_t5 = 1489.8; 3'd3: p_t5 = 1373.7; 3'd4: p_t5 = 1315.1; 3'd5: p_t5 = 1278.0; 3'd6: p_t5 = 1251.9; 3'd7: p_t5 = 1232.8; endcase endfunction
+  function real p_t5(input [2:0] t); case (t) 3'd0: p_t5 = 4271.2; 3'd1: p_t5 = 2849.4; 3'd2: p_t5 = 2375.5; 3'd3: p_t5 = 2138.5; 3'd4: p_t5 = 2047.6; 3'd5: p_t5 = 1987.0; 3'd6: p_t5 = 1943.8; 3'd7: p_t5 = 1911.3; endcase endfunction
 `endif
 `ifdef CORNER_FF
   localparam real P_VDD = 3.6;
   localparam real P_FS = 0.9842;
   localparam real P_A0 = 67220.2;
-  localparam real P_GBW_MHZ = 77.7;
-  localparam real P_P2_MHZ = 245.19;
-  localparam real P_SLEW_V_US = 57.5;
-  localparam real P_TAU_DAC_PS = 600.0;
-  localparam real P_TAP_PS = 190.7;
-  localparam real P_T0_PS = 1165.0;
+  localparam real P_GBW_MHZ = 77.0;
+  localparam real P_P2_MHZ = 170.0;
+  localparam real P_SLEW_V_US = 52.5;
+  localparam real P_TAU_DAC_PS = 482.0;
+  localparam real P_TDLY_PS = 230.0;
+  localparam real P_TAP_PS = 386.7;
+  localparam real P_T0_PS = 4729.5;
   localparam real P_JIT_PS = 1.0;
   localparam real P_OUT_LO = 0.2;
   localparam real P_OUT_HI = 0.2;
@@ -66,5 +69,5 @@
   function real p_wa(input integer t); case (t) 0: p_wa = 0.016032669; 1: p_wa = 0.0317571718; 2: p_wa = 0.0631200502; 3: p_wa = 0.125617693; 4: p_wa = 0.250132337; 5: p_wa = 0.498234154; default: p_wa = 0.0; endcase endfunction
   function real p_wb(input integer t); case (t) 0: p_wb = 0.00403191628; 1: p_wb = 0.00784158607; 2: p_wb = 0.0153858408; 3: p_wb = 0.0312003015; 4: p_wb = 0.0619481548; 5: p_wb = 0.125144221; 6: p_wb = 0.250187335; 7: p_wb = 0.500766618; default: p_wb = 0.0; endcase endfunction
   function real p_t3(input [2:0] t); case (t) 3'd0: p_t3 = 0.0; 3'd1: p_t3 = 0.0; 3'd2: p_t3 = 0.0; 3'd3: p_t3 = 0.0; 3'd4: p_t3 = 0.0; 3'd5: p_t3 = 0.0; 3'd6: p_t3 = 381.4; 3'd7: p_t3 = 367.5; endcase endfunction
-  function real p_t5(input [2:0] t); case (t) 3'd0: p_t5 = 4291.6; 3'd1: p_t5 = 2094.3; 3'd2: p_t5 = 1406.2; 3'd3: p_t5 = 1100.4; 3'd4: p_t5 = 932.6; 3'd5: p_t5 = 825.7; 3'd6: p_t5 = 751.0; 3'd7: p_t5 = 695.9; endcase endfunction
+  function real p_t5(input [2:0] t); case (t) 3'd0: p_t5 = 7603.7; 3'd1: p_t5 = 3705.2; 3'd2: p_t5 = 2405.7; 3'd3: p_t5 = 1755.9; 3'd4: p_t5 = 1502.6; 3'd5: p_t5 = 1333.7; 3'd6: p_t5 = 1213.1; 3'd7: p_t5 = 1122.6; endcase endfunction
 `endif

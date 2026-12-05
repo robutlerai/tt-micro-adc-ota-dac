@@ -21,8 +21,10 @@
  *   Ring (5 stages): started by `en`; the sample is taken t0 + (17 - k) periods + TAP delay-line steps after it, with a
  *     little jitter (k is the start code of the period counter, which counts down).
  *     While `en` stays high it runs on and `div16` is its frequency divided by 16.
- * WHAT IS NOT: supply and substrate coupling, the recovery of the OTA from a railed output, kickback of the
- * comparator into the DACs, and any layout parasitic. Those arrive with extraction.
+ * WHAT IS NOT: supply and substrate coupling, the recovery of the OTA from a railed output, and the kickback of the
+ * comparator's clock edge into its two inputs (on the chip the host takes that out with a baseline capture, see
+ * host/measure.py). The timing constants (ring period, tap step, earliest sample) and the OTA's step are fitted to
+ * circuit simulation of the extracted layout.
  *
  * +define+DACB6 builds the tile with a 6-bit DAC-B (threshold step 51 mV): codes are still written as 8 bits and
  * the two low bits are ignored, so the host steps the code by 4.
@@ -41,6 +43,7 @@ module adc_ota_dac_analog (
     input  wire [1:0] path,
     input  wire       en,     // ring enable: a shot, or the free-running frequency count
     input  wire       enb,    // its complement (the period counter's load)
+    input  wire       pd,     // power-down: bias, OTA, comparator and ring current off
     output reg        cmp,
     output reg        div16
 );
@@ -153,11 +156,26 @@ module adc_ota_dac_analog (
   real ts, vp, vn, tper; integer nper;
   // the analog part cannot tell a shot from the frequency count: en starts the ring either way, the counter trips the
   // comparator once, and the divide-by-16 output toggles for as long as en stays high
-  wire fire = en; wire run = en; wire _enb = enb;
+  wire fire = en; wire run = en & ~pd; wire _enb = enb;
+  // Power-down: while pd is high the bias is off, so nothing is decided and the ring does not run. After pd falls the
+  // bias needs about 0.1 us and the OTA output up to about 0.8 us to settle (REDA, pre-layout, every corner); a shot
+  // inside P_SETTLE_NS of power-up makes no decision and is reported, so a host that does not wait fails its tests.
+`ifndef P_SETTLE_NS
+  `define P_SETTLE_NS 1000.0
+`endif
+  realtime t_up; integer early_shots;
+  initial begin t_up = 0.0; early_shots = 0; end
+  always @(negedge pd) t_up = $realtime;
+  always @(posedge pd) cmp = 1'b0;
   always @(dac_a) if (!fire) a_prev = dac_a;
   always @(posedge fire) begin : shot
     tper = period_ps(trim);
     if (tper <= 0.0) disable shot;        // a ring that does not oscillate never samples
+    if (pd !== 1'b0 || $realtime - t_up < `P_SETTLE_NS) begin
+      early_shots = early_shots + 1; cmp = 1'b0;
+      $display("adc_ota_dac_analog: shot at %0t with the analog part %s", $realtime, pd ? "powered down" : "not yet settled");
+      disable shot;
+    end
     // The period counter is loaded with k and counts down; its last stage trips on ring edge 18 - k (circuit
     // simulation of the five-stage chain). P_T0_PS is the sample instant at one edge (k = 17).
     nper = (k > 5'd17) ? 0 : (17 - k);
@@ -167,9 +185,10 @@ module adc_ota_dac_analog (
     if (!key_ok || key_a0 !== a_prev || key_a1 !== dac_a || key_p !== path || (path == 2'd2 && key_b !== dac_b))
       waveform(a_prev, dac_a, dac_b, path);
     case (path)
-      2'd1:    begin vp = at(ts, 1); vn = vb(dac_b); end
-      2'd2:    begin vp = at(ts, 0); vn = at(ts, 1); end
-      default: begin vp = at(ts, 0); vn = vb(dac_b); end
+      // the analog edge of DAC-A starts P_TDLY_PS after the digital edge (its driver and the wire into the ladder switch)
+      2'd1:    begin vp = at(ts - P_TDLY_PS * 1.0e-3, 1); vn = vb(dac_b); end
+      2'd2:    begin vp = at(ts - P_TDLY_PS * 1.0e-3, 0); vn = at(ts - P_TDLY_PS * 1.0e-3, 1); end
+      default: begin vp = at(ts - P_TDLY_PS * 1.0e-3, 0); vn = vb(dac_b); end
     endcase
     if (vp >= P_VCM_MIN || vn >= P_VCM_MIN)
       cmp = (vp - vn + off_c + sig_n * $dist_normal(seed, 0, 1000) / 1000.0) > 0.0;
