@@ -14,6 +14,8 @@ Bold: the supply current averaged over the preceding 20 ns (one period of a 50 M
 
 Post-layout simulation of the extracted tile. A running measurement draws more than MODE 3: MODE 1 (a shot every two cycles of a 10 MHz clock) 549 / 482 / 685 uA, MODE 2 (frequency count, ring running) 1073 / 840 / 1385 uA (typical / slow / fast).
 
+The extracted netlist leaves out the junction between the n-wells and the substrate. Estimated from the drawn area of the always-on wells, it adds about 0.12 / 0.97 / 1.37 nA (typical / slow / fast), which puts the off current at about 3.2 / 5.4 / 4.5 nA.
+
 A DAC (digital to analog converter), an OTA (operational transconductance amplifier, here a two-stage amplifier
 wired as a unity-gain buffer) and a clocked comparator on one micro tile, together with the instrument that measures
 them. A micro tile has no analog pin, so every analog quantity leaves the chip as a count on the eight outputs.
@@ -29,13 +31,14 @@ OTA's step response: this is equivalent-time sampling, the principle of a sampli
 ### Power gating at a glance
 
 The analog part sits behind on-chip PMOS power switches and is switched off whenever the tile is idle (MODE 0, and from
-reset). Every figure below is a post-layout simulation of the extracted tile (the layout with its wiring capacitance),
-at the corner named in the column, except the last row.
+reset). Every figure below is a post-layout simulation of the extracted tile (the layout with its wiring capacitance; the n-well to
+substrate junction is not in it, see the junction row), at the corner named in the column, except the junction row and the last row.
 
 | Quantity | Typical, 25 C, 3.3 V | Slow, 125 C, 3.0 V | Fast, -40 C, 3.6 V | Source |
 | --- | --- | --- | --- | --- |
 | Supply current, analog part off (MODE 0 after reset, settled) | 3.1 nA | 4.4 nA | 3.1 nA | post-layout simulation, average of the last 3 us of 10 us |
 | Supply current, `rst_n` held low, every pin at 0 | 3.1 nA | 4.3 nA | 3.0 nA | post-layout simulation, as above |
+| N-well to substrate junction leakage, not in the extracted netlist (add it to the two rows above) | 0.12 nA | 0.97 nA | 1.37 nA | estimate from the drawn area of the always-on n-wells with the foundry diode model, not simulated on the tile |
 | Supply current, analog part on (MODE 3, analog biased, no measurement running) | 507 uA | 505 uA | 574 uA | post-layout simulation, average over 1 us |
 | Supply current, MODE 1 shots (a shot every two cycles of a 10 MHz clock) | 549 uA | 482 uA | 685 uA | post-layout simulation, average from 3.7 to 5.8 us of the run (shots from 3.6 us) |
 | Supply current, MODE 2 frequency count (ring running) | 1073 uA | 840 uA | 1385 uA | post-layout simulation, average from 3.6 to 5.8 us of the run (MODE 2 written at 2.6 us) |
@@ -261,3 +264,9 @@ rail, which bounds the gain from below and no more.
 ## External hardware
 
 None. The Tiny Tapeout demo board is the host.
+
+## Layout
+
+![Layout of the tile from the submitted GDS, blocks named](layout-blocks.png)
+
+The tile as drawn, 151.2 x 66.64 um, rendered from the submitted GDS: n-well, active, poly and Metal1 to Metal3, with each block outlined and named (DAC: digital to analog converter; OTA: operational transconductance amplifier). The analog blocks fill the left two thirds and the standard-cell block the right third; the horizontal Metal3 bands are the power rows.
