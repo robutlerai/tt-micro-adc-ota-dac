@@ -28,8 +28,9 @@ VERILOG_SOURCES += $(PDK_ROOT)/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilo
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
-# the analog part is a custom layout: its behavioural model stands for it in the gate-level run too
-VERILOG_SOURCES += $(SRC_DIR)/analog_model.v
+# the analog part is a custom layout, a black box in the netlist under its layout name: analog_gl_model.v maps it onto
+# the behavioural model
+VERILOG_SOURCES += $(PWD)/analog_gl_model.v $(SRC_DIR)/analog_model.v
 
 endif
 
